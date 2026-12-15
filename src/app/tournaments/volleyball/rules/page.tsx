@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-export default function VolleyballRulesPage() {
+function VolleyballRulesContent() {
   const params = useSearchParams();
   const tournamentName = params.get("name") || "New Volleyball Tournament";
   const [competitionType, setCompetitionType] = useState("Indoor Volleyball");
@@ -70,4 +70,8 @@ export default function VolleyballRulesPage() {
       <footer>© {new Date().getFullYear()} HATTRICK SOLUTION · SPORTS TECHNOLOGY & BROADCAST</footer>
     </main>
   );
+}
+
+export default function VolleyballRulesPage() {
+  return <Suspense fallback={<main className="page"><p className="intro">Loading tournament rules…</p></main>}><VolleyballRulesContent /></Suspense>;
 }
