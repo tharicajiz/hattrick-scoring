@@ -24,3 +24,15 @@
 .success-message{padding:14px 16px;border:1px solid #376c55;background:#14251f;border-radius:9px;color:#a7e6c5}
 .rules-disclaimer{font-size:12px;color:#85889e;line-height:1.6;margin-top:22px}
 @media(max-width:650px){.rules-page{margin:30px auto 60px}.rule-card{padding:18px}.rule-fields{grid-template-columns:1fr}.step-label{font-size:9px}}
+
+.team-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:28px 0}
+.team-summary>div{display:grid;gap:6px;padding:17px;border:1px solid #2a2d43;border-radius:12px;background:#151827}
+.team-summary strong{font-size:23px;color:#b6a8ff}.team-summary span{font-size:12px;color:#9699ae}
+.team-card-heading{display:flex;justify-content:space-between;align-items:flex-start}
+.team-card-heading .rule-heading{margin-bottom:22px}
+.remove-team{background:transparent;border:1px solid #60404c;color:#e7a7b4;border-radius:7px;padding:8px 11px;cursor:pointer}
+.add-team-button{width:100%;padding:18px;border:1px dashed #62568f;border-radius:12px;background:#151327;color:#c1b4ff;font-weight:700;text-align:left;cursor:pointer}
+.add-team-button span{float:right;color:#9699ae;font-size:12px;font-weight:400}
+.team-hint{color:#aeb0c3;font-size:12px}
+.rules-actions button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:650px){.team-summary{grid-template-columns:1fr}.team-card-heading{gap:10px}.team-card-heading .rule-heading{gap:10px}}
