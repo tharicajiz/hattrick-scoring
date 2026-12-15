@@ -1,6 +1,6 @@
 "use client";
 
-import { Suspense, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
 type Team = { id: number; name: string; shortName: string; manager: string; phone: string; city: string };
@@ -8,10 +8,21 @@ type Team = { id: number; name: string; shortName: string; manager: string; phon
 function VolleyballTeamsContent() {
   const params = useSearchParams();
   const tournamentName = params.get("name") || "Volleyball Tournament";
+  const tournamentSlug = params.get("slug") || "";
   const requestedCount = Math.min(128, Math.max(2, Number(params.get("teamCount") || 8)));
   const playersPerTeam = params.get("playersPerTeam") || "12";
   const [teams, setTeams] = useState<Team[]>([{ id: 1, name: "", shortName: "", manager: "", phone: "", city: "" }]);
   const [saved, setSaved] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (!tournamentSlug) return;
+    fetch(`/api/tournaments/${encodeURIComponent(tournamentSlug)}/teams`)
+      .then(async response => { if (!response.ok) throw new Error("Could not load saved teams."); return response.json(); })
+      .then(data => { if (data.teams?.length) setTeams(data.teams.map((team: Team) => ({ id: team.id as unknown as number, name: team.name, shortName: team.shortName, manager: team.manager || "", phone: team.phone || "", city: team.city || "" }))); })
+      .catch(() => setError("Could not load saved teams. Check that the database is connected."));
+  }, [tournamentSlug]);
   const remaining = requestedCount - teams.length;
   const completeTeams = useMemo(() => teams.filter(t => t.name.trim() && t.shortName.trim()).length, [teams]);
 
@@ -30,10 +41,22 @@ function VolleyballTeamsContent() {
     setSaved(false);
   }
 
-  function saveTeams(e: React.FormEvent<HTMLFormElement>) {
+  async function saveTeams(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     if (teams.length !== requestedCount || completeTeams !== requestedCount) return;
-    setSaved(true);
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch(`/api/tournaments/${encodeURIComponent(tournamentSlug)}/teams`, {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ teams }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Unable to save teams.");
+      setSaved(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Unable to save teams.");
+    } finally { setLoading(false); }
   }
 
   return (
@@ -75,9 +98,10 @@ function VolleyballTeamsContent() {
           {teams.length < requestedCount && <p className="team-hint">Add all {requestedCount} teams to continue. You can remove a team if you added one by mistake.</p>}
           <div className="rules-actions">
             <a className="button secondary" href={`/tournaments/volleyball/rules?${params.toString()}`}>Back</a>
-            <button className="button" type="submit" disabled={teams.length !== requestedCount || completeTeams !== requestedCount}>Save teams & continue →</button>
+            <button className="button" type="submit" disabled={loading || teams.length !== requestedCount || completeTeams !== requestedCount}>{loading ? "Saving…" : "Save teams →"}</button>
           </div>
-          {saved && <p className="success-message">All {requestedCount} teams are entered for {tournamentName}. Team details are currently held in this page only; permanent database saving will be connected in the next development stage.</p>}
+          {saved && <p className="success-message">All {requestedCount} teams saved successfully to the database for {tournamentName}.</p>}
+          {error && <p className="error-message">{error}</p>}
         </form>
         <p className="rules-disclaimer">Team registration is manual. Player squad registration (up to {playersPerTeam} players per team) will be configured after team setup.</p>
       </section>
