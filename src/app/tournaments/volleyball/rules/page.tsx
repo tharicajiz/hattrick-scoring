@@ -18,21 +18,19 @@ function VolleyballRulesContent() {
   const [libero, setLibero] = useState(true);
   const [message, setMessage] = useState("");
 
-  function saveRules(e: React.FormEvent<HTMLFormElement>) {
+  async function saveRules(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const setup = new URLSearchParams({
-      name: tournamentName,
-      competitionType,
-      format,
-      matchFormat,
-      regularPoints,
-      decidingPoints,
-      winByTwo: String(winByTwo),
-      teamCount,
-      playersPerTeam,
-      libero: String(libero),
+    const response = await fetch("/api/tournaments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name: tournamentName, competitionType, format, matchFormat, regularPoints, decidingPoints, winByTwo, teamCount, playersPerTeam, libero }),
     });
-    router.push(`/tournaments/volleyball/teams?${setup.toString()}`);
+    const result = await response.json();
+    if (!response.ok) {
+      setMessage(result.error || "Could not create tournament. Check your database connection.");
+      return;
+    }
+    router.push(`/tournaments/volleyball/teams?slug=${encodeURIComponent(result.tournament.slug)}&name=${encodeURIComponent(tournamentName)}&teamCount=${teamCount}&playersPerTeam=${playersPerTeam}`);
   }
 
   return (
