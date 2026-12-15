@@ -1,10 +1,11 @@
 "use client";
 
 import { Suspense, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 
 function VolleyballRulesContent() {
   const params = useSearchParams();
+  const router = useRouter();
   const tournamentName = params.get("name") || "New Volleyball Tournament";
   const [competitionType, setCompetitionType] = useState("Indoor Volleyball");
   const [format, setFormat] = useState("Group Stage + Knockout");
@@ -19,7 +20,19 @@ function VolleyballRulesContent() {
 
   function saveRules(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setMessage("Volleyball rules configured. Team registration is the next setup stage.");
+    const setup = new URLSearchParams({
+      name: tournamentName,
+      competitionType,
+      format,
+      matchFormat,
+      regularPoints,
+      decidingPoints,
+      winByTwo: String(winByTwo),
+      teamCount,
+      playersPerTeam,
+      libero: String(libero),
+    });
+    router.push(`/tournaments/volleyball/teams?${setup.toString()}`);
   }
 
   return (
