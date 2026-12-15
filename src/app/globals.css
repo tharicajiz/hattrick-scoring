@@ -36,3 +36,5 @@
 .team-hint{color:#aeb0c3;font-size:12px}
 .rules-actions button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:650px){.team-summary{grid-template-columns:1fr}.team-card-heading{gap:10px}.team-card-heading .rule-heading{gap:10px}}
+
+.error-message{padding:13px 15px;border:1px solid #78414b;background:#2a171d;border-radius:9px;color:#ffb8c2;font-size:13px}
