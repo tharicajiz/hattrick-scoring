@@ -1,0 +1,48 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Tournament {
+  id              String   @id @default(cuid())
+  name            String
+  slug            String   @unique
+  sport           String   @default("VOLLEYBALL")
+  competitionType String   @default("INDOOR")
+  format          String   @default("GROUP_KNOCKOUT")
+  matchFormat     String   @default("BEST_OF_5")
+  regularPoints   Int      @default(25)
+  decidingPoints  Int      @default(15)
+  winByTwo        Boolean  @default(true)
+  teamCount       Int      @default(8)
+  playersPerTeam  Int      @default(12)
+  liberoEnabled   Boolean  @default(true)
+  status          String   @default("DRAFT")
+  teams           Team[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([sport, status])
+}
+
+model Team {
+  id         String     @id @default(cuid())
+  tournamentId String
+  tournament Tournament @relation(fields: [tournamentId], references: [id], onDelete: Cascade)
+  name       String
+  shortName  String
+  manager    String?
+  phone      String?
+  city       String?
+  seed       Int
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  @@unique([tournamentId, shortName])
+  @@unique([tournamentId, seed])
+  @@index([tournamentId])
+}
