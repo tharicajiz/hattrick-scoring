@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 
-type Team = { id: number; name: string; shortName: string; manager: string; phone: string; city: string };
+type Team = { id: string | number; name: string; shortName: string; manager: string; phone: string; city: string };
 
 function VolleyballTeamsContent() {
   const params = useSearchParams();
@@ -20,7 +20,7 @@ function VolleyballTeamsContent() {
     if (!tournamentSlug) return;
     fetch(`/api/tournaments/${encodeURIComponent(tournamentSlug)}/teams`)
       .then(async response => { if (!response.ok) throw new Error("Could not load saved teams."); return response.json(); })
-      .then(data => { if (data.teams?.length) setTeams(data.teams.map((team: Team) => ({ id: team.id as unknown as number, name: team.name, shortName: team.shortName, manager: team.manager || "", phone: team.phone || "", city: team.city || "" }))); })
+      .then(data => { if (data.teams?.length) setTeams(data.teams.map((team: Team) => ({ id: team.id, name: team.name, shortName: team.shortName, manager: team.manager || "", phone: team.phone || "", city: team.city || "" }))); })
       .catch(() => setError("Could not load saved teams. Check that the database is connected."));
   }, [tournamentSlug]);
   const remaining = requestedCount - teams.length;
